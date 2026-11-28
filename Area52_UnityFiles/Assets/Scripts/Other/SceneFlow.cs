@@ -3,29 +3,41 @@ using System.Collections;
 using UnityEngine.SceneManagement;
 
 /*
- * Moves the player between the apartments and the BreedingRoom scene without ever unloading the apartments
- * The BreedingRoom is loaded on top (additively) the first time, then just shown and hidden after that
+ * Moves the player between the apartments and the "overlay" scenes (BreedingRoom, GameMode2) without ever unloading the apartments
+ * Each overlay scene is loaded on top (additively) the first time, then just shown and hidden after that
+ * Only one overlay shows at a time - opening one while another is showing swaps straight across
 */
 
 public class SceneFlow : MonoBehaviour
 {
+    public enum Overlay { None, BreedingRoom, GameMode2 }
+
     public static SceneFlow main { get; private set; }
 
     [Tooltip("Name of the breeding room scene file, exactly.")]
     [SerializeField] private string breedingSceneName = "BreedingRoom";
 
-    [Tooltip("Apartment objects hidden while the player is in the breeding room " +
+    [Tooltip("Name of the game mode 2 scene file, exactly.")]
+    [SerializeField] private string gameMode2SceneName = "GameMode2";
+
+    [Tooltip("Apartment objects hidden while the player is in an overlay scene " +
              "(Main Camera, UI_Canvas, Directional Light, Global Volume).")]
     [SerializeField] private GameObject[] hideWhileAway;
 
     [Tooltip("Apartment scripts switched off while away, e.g. Furniture Editor, " +
-             "so taps in the breeding room can't select furniture.")]
+             "so taps in the overlay scene can't select furniture.")]
     [SerializeField] private Behaviour[] pauseWhileAway;
 
-    public bool InBreedingRoom { get; private set; }
+    // Which overlay is showing right now (None = the player is in the apartments)
+    public Overlay Current { get; private set; } = Overlay.None;
+
+    public bool InBreedingRoom => Current == Overlay.BreedingRoom;
+    public bool InGameMode2 => Current == Overlay.GameMode2;
+    public bool IsAway => Current != Overlay.None;
 
     private Scene apartmentScene;
     private Scene breedingScene;
+    private Scene gameMode2Scene;
     private bool busy;
 
     private void Awake()
@@ -45,49 +57,70 @@ public class SceneFlow : MonoBehaviour
         if (main == this) main = null;
     }
 
-    public void OpenBreedingRoom()
+    public void OpenBreedingRoom() => Open(Overlay.BreedingRoom);
+    public void OpenGameMode2() => Open(Overlay.GameMode2);
+
+    private void Open(Overlay target)
     {
-        if (InBreedingRoom || busy) return;
-        StartCoroutine(OpenRoutine());
+        if (busy || target == Overlay.None || Current == target) return;
+        StartCoroutine(OpenRoutine(target));
     }
 
-    private IEnumerator OpenRoutine()
+    private IEnumerator OpenRoutine(Overlay target)
     {
         busy = true;
+        string sceneName = NameOf(target);
+        Scene scene = SceneOf(target);
 
-        // First visit: loads it on top of the apartments - Later visits: it's already there
-        if (!breedingScene.IsValid() || !breedingScene.isLoaded)
+        // First visit: loads it on top of the apartments - later visits: it's already there
+        if (!scene.IsValid() || !scene.isLoaded)
         {
-            AsyncOperation loading = SceneManager.LoadSceneAsync(breedingSceneName, LoadSceneMode.Additive);
+            AsyncOperation loading = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
             if (loading == null)
             {
-                Debug.LogError($"SceneFlow: couldn't load \"{breedingSceneName}\". " +
+                Debug.LogError($"SceneFlow: couldn't load \"{sceneName}\". " +
                                "Check the name, and that it's in File > Build Profiles > Scene List.", this);
                 busy = false;
                 yield break;
             }
             yield return loading;
-            breedingScene = SceneManager.GetSceneByName(breedingSceneName);
+            scene = SceneManager.GetSceneByName(sceneName);
+            Remember(target, scene);
         }
 
-        SetApartmentShown(false);
-        SetSceneShown(breedingScene, true);
-        SceneManager.SetActiveScene(breedingScene);
+        // Coming from the apartments: hide them. Coming from another overlay: hide that one instead
+        if (Current == Overlay.None) SetApartmentShown(false);
+        else SetSceneShown(SceneOf(Current), false);
 
-        InBreedingRoom = true;
+        SetSceneShown(scene, true);
+        SceneManager.SetActiveScene(scene); // Its Lighting settings (skybox) take over
+
+        Current = target;
         busy = false;
     }
 
     public void ReturnToApartments()
     {
-        if (!InBreedingRoom || busy) return;
+        if (Current == Overlay.None || busy) return;
 
         // Hidden, not unloaded, so whatever is going on in there carries on
-        SetSceneShown(breedingScene, false);
+        SetSceneShown(SceneOf(Current), false);
         SetApartmentShown(true);
         SceneManager.SetActiveScene(apartmentScene);
 
-        InBreedingRoom = false;
+        Current = Overlay.None;
+    }
+
+    private string NameOf(Overlay overlay) =>
+        overlay == Overlay.GameMode2 ? gameMode2SceneName : breedingSceneName;
+
+    private Scene SceneOf(Overlay overlay) =>
+        overlay == Overlay.GameMode2 ? gameMode2Scene : breedingScene;
+
+    private void Remember(Overlay overlay, Scene scene)
+    {
+        if (overlay == Overlay.GameMode2) gameMode2Scene = scene;
+        else breedingScene = scene;
     }
 
     private void SetApartmentShown(bool shown)

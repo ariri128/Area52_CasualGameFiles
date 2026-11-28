@@ -10411,6 +10411,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneFlow
   breedingSceneName: BreedingRoom
+  gameMode2SceneName: GameMode2
   hideWhileAway:
   - {fileID: 330585543}
   - {fileID: 410087039}
