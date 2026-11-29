@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
  * The alien the player flies in game mode 2
  * Tap anywhere (not on a button) = it jumps up. Not tapping = it falls. It never moves left or right
  * Every tap does the sprite switch (eyes-closed sprite for a moment, then back)
- * Stays inside the top and bottom of the screen (touching the edge doesn't hurt)
+ * Can't fly off the top of the screen (touching the top doesn't hurt)
  * Goes on a "Player" object (child of GameMode2) with a SpriteRenderer
 */
 
@@ -24,6 +24,8 @@ public class GameMode2Player : MonoBehaviour
     [SerializeField] private bool faceRight = true;
     [Tooltip("Gap kept between the alien and the top / bottom of the screen.")]
     [SerializeField] private float edgePadding = 0.15f;
+    [Tooltip("Ticked = reaching the bottom edge (plus Edge Padding) kills the alien, like Flappy Bird. Unticked = it just stops there.")]
+    [SerializeField] private bool dieAtBottom = true;
 
     [Header("Movement")]
     [Tooltip("Upward speed each tap gives (units per second).")]
@@ -51,12 +53,21 @@ public class GameMode2Player : MonoBehaviour
     // Fires on every tap
     public UnityEvent onTap = new UnityEvent();
 
+    // Fires once when the alien falls to the bottom (only if Die At Bottom is ticked)
+    public UnityEvent onFellOut = new UnityEvent();
+
+    public bool HasFallenOut { get; private set; }
+
+    // True at the start of a run until the first tap - it hovers instead of falling
+    public bool WaitingForFirstTap { get; private set; }
+
     public SpriteRenderer SpriteRenderer => spriteRenderer;
 
     private SpriteRenderer spriteRenderer;
     private Sprite openSprite, closedSprite;
     private float velocityY;
     private float switchTimer;
+    private float hoverTime;
 
     private void Awake()
     {
@@ -69,6 +80,9 @@ public class GameMode2Player : MonoBehaviour
         SetAlien(alien);
         velocityY = 0f;
         switchTimer = 0f;
+        HasFallenOut = false;
+        WaitingForFirstTap = true;
+        hoverTime = 0f;
         transform.localRotation = Quaternion.identity;
         transform.localPosition = new Vector3(XFromArea(), game.Area.center.y, 0f);
     }
@@ -96,7 +110,20 @@ public class GameMode2Player : MonoBehaviour
         if (game == null || !game.IsPlaying) return;
         float dt = Time.deltaTime;
 
-        if (TappedThisFrame()) Flap();
+        if (TappedThisFrame())
+        {
+            WaitingForFirstTap = false;
+            Flap();
+        }
+
+        // Before the first tap: gently bobs in the middle of the screen instead of falling
+        if (WaitingForFirstTap)
+        {
+            hoverTime += dt;
+            transform.localPosition = new Vector3(XFromArea(), game.Area.center.y + Mathf.Sin(hoverTime * 4f) * 0.15f, 0f);
+            transform.localRotation = Quaternion.identity;
+            return;
+        }
 
         // Falling
         velocityY = Mathf.Max(velocityY - gravity * dt, -maxFallSpeed);
@@ -111,7 +138,13 @@ public class GameMode2Player : MonoBehaviour
         pos.x = XFromArea(); // Follows the Inspector setting live
         pos.y += velocityY * dt;
         if (pos.y > top) { pos.y = top; velocityY = Mathf.Min(velocityY, 0f); }
-        if (pos.y < bottom) { pos.y = bottom; velocityY = Mathf.Max(velocityY, 0f); }
+        bool fellOut = false;
+        if (pos.y < bottom)
+        {
+            pos.y = bottom;
+            velocityY = Mathf.Max(velocityY, 0f);
+            fellOut = dieAtBottom && !HasFallenOut;
+        }
         pos.z = 0f;
         transform.localPosition = pos;
 
@@ -124,6 +157,12 @@ public class GameMode2Player : MonoBehaviour
         {
             switchTimer -= dt;
             if (switchTimer <= 0f) spriteRenderer.sprite = openSprite;
+        }
+
+        if (fellOut)
+        {
+            HasFallenOut = true;
+            onFellOut.Invoke();
         }
     }
 

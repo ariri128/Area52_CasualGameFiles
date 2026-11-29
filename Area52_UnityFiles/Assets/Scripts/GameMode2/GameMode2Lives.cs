@@ -86,6 +86,7 @@ public class GameMode2Lives : MonoBehaviour
         game.onRunStarted.AddListener(ResetLives);
         game.onRunStopped.AddListener(ResetEffects);
         furniture.onPlayerHit.AddListener(OnHit);
+        player.onFellOut.AddListener(OnFellOut);
 
         if (cameraToShake != null) cameraRestPosition = cameraToShake.localPosition;
         MakeGlow();
@@ -144,13 +145,37 @@ public class GameMode2Lives : MonoBehaviour
         }
         else
         {
-            AudioClip clip = deathSound != null ? deathSound : hitSound;
-            if (clip != null) AudioManager.PlaySound(clip, deathSound != null ? deathVolume : hitVolume);
-
-            game.EndRun();      // Everything freezes
-            deathTimer = 0f;    // The Game End panel opens after Death Delay
-            onDied.Invoke();
+            Die();
         }
+    }
+
+    // Fell to the bottom: every heart left goes grey at once
+    private void OnFellOut()
+    {
+        if (!game.IsPlaying || Lives <= 0) return;
+
+        Lives = 0;
+        for (int i = 0; i < hearts.Length; i++)
+            if (hearts[i] != null) hearts[i].sprite = emptyHeart;
+        poppingHeart = 0;       // The last heart pops
+        heartPopTimer = 0f;
+
+        safeTimer = 0f;
+        player.SpriteRenderer.enabled = true;
+        glowTimer = glowSeconds;
+        shakeTimer = shakeSeconds;
+        onHit.Invoke(Lives);
+        Die();
+    }
+
+    private void Die()
+    {
+        AudioClip clip = deathSound != null ? deathSound : hitSound;
+        if (clip != null) AudioManager.PlaySound(clip, deathSound != null ? deathVolume : hitVolume);
+
+        game.EndRun();      // Everything freezes
+        deathTimer = 0f;    // The Game End panel opens after Death Delay
+        onDied.Invoke();
     }
 
     // Uses real time (not the game's), so the flash, shake and death delay still finish after the game has ended

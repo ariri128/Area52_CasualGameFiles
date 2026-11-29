@@ -33,6 +33,8 @@ public class GameMode2FurnitureSpawner : MonoBehaviour
     [Min(1)] [SerializeField] private int gapLanes = 2;
     [Tooltip("Smallest number of blocked lanes between the two gaps, so they're really 2 different ways through.")]
     [Min(1)] [SerializeField] private int lanesBetweenGaps = 1;
+    [Tooltip("Bottom lanes that never get a gap (or a coin). Falling to the bottom kills the alien, so a gap down there isn't a real way through.")]
+    [Min(0)] [SerializeField] private int bottomLanesWithoutGaps = 1;
     [Tooltip("How much of its lane a piece fills (corner to corner).")]
     [Range(0.5f, 1f)] [SerializeField] private float sizeInLane = 0.95f;
     [Tooltip("Random size change per piece: 0.15 = up to 15% smaller.")]
@@ -146,16 +148,16 @@ public class GameMode2FurnitureSpawner : MonoBehaviour
         UpdateDifficulty();
 
         // Lanes: as many as fit, stretched to fill the screen exactly
-        int lanesNeeded = gapLanes * 2 + lanesBetweenGaps;
+        int lanesNeeded = bottomLanesWithoutGaps + gapLanes * 2 + lanesBetweenGaps;
         laneCount = Mathf.Max(lanesNeeded, Mathf.FloorToInt(game.Area.height / Mathf.Max(0.1f, laneHeight)));
         laneSize = game.Area.height / laneCount;
 
         // First gaps: anywhere they fit
-        gapA = Random.Range(0, laneCount - gapLanes + 1);
+        gapA = Random.Range(MinGapStart, laneCount - gapLanes + 1);
         gapB = gapA;
         for (int tries = 0; tries < 50 && !GapsValid(gapA, gapB); tries++)
-            gapB = Random.Range(0, laneCount - gapLanes + 1);
-        if (!GapsValid(gapA, gapB)) { gapA = 0; gapB = laneCount - gapLanes; } // Top and bottom always works
+            gapB = Random.Range(MinGapStart, laneCount - gapLanes + 1);
+        if (!GapsValid(gapA, gapB)) { gapA = MinGapStart; gapB = laneCount - gapLanes; } // Lowest allowed and top always works
 
         distanceSinceWave = spacing; // First wave comes in straight away (it starts off screen)
     }
@@ -166,6 +168,9 @@ public class GameMode2FurnitureSpawner : MonoBehaviour
             if (piece != null) Destroy(piece.gameObject);
         live.Clear();
     }
+
+    // Lowest lane a gap can start in
+    private int MinGapStart => Mathf.Clamp(bottomLanesWithoutGaps, 0, Mathf.Max(0, laneCount - gapLanes));
 
     private bool GapsValid(int a, int b)
     {
@@ -182,8 +187,8 @@ public class GameMode2FurnitureSpawner : MonoBehaviour
 
         for (int tries = 0; tries < 30; tries++)
         {
-            int a = Mathf.Clamp(gapA + Random.Range(-reach, reach + 1), 0, maxStart);
-            int b = Mathf.Clamp(gapB + Random.Range(-reach, reach + 1), 0, maxStart);
+            int a = Mathf.Clamp(gapA + Random.Range(-reach, reach + 1), MinGapStart, maxStart);
+            int b = Mathf.Clamp(gapB + Random.Range(-reach, reach + 1), MinGapStart, maxStart);
             if (GapsValid(a, b))
             {
                 gapA = a;
