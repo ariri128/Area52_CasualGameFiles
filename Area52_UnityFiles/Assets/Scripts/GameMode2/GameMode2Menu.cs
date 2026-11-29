@@ -29,6 +29,10 @@ public class GameMode2Menu : MonoBehaviour
     [Tooltip("The GameMode2AlienSelection script on the Selection Panel.")]
     [SerializeField] private GameMode2AlienSelection alienSelection;
 
+    [Header("Game")]
+    [Tooltip("The GameMode2Game script (on the GameMode2 object).")]
+    [SerializeField] private GameMode2Game game;
+
     [Header("Text")]
     [Tooltip("The game mode's name, shown at the top of the Start Game panel.")]
     [SerializeField] private string title = "Furniture Dodge";
@@ -49,6 +53,7 @@ public class GameMode2Menu : MonoBehaviour
     // SceneFlow switches the scene's objects on every time the player comes in
     private void OnEnable()
     {
+        if (game != null && game.CurrentState != GameMode2Game.State.Idle) game.StopRun();
         Show(Panel.Start);
     }
 
@@ -109,9 +114,23 @@ public class GameMode2Menu : MonoBehaviour
     {
         CurrentAlien = alien;
 
-        // Step 5 replaces this with actually starting / resuming the game
-        Debug.Log($"GameMode2Menu: chose {alien.DisplayName} ({mode}). The game itself comes in step 5.", this);
-        Show(Panel.Start);
+        if (game == null)
+        {
+            Debug.LogWarning("GameMode2Menu: fill in Game.", this);
+            return;
+        }
+
+        if (mode == GameMode2AlienSelection.Mode.FromPause)
+        {
+            // Same run, new alien
+            game.ChangeAlien(alien);
+            game.Resume();
+            Show(Panel.Game);
+        }
+        else
+        {
+            game.StartRun(alien); // Shows the Game panel itself
+        }
     }
 
     // The selection panel's Return button: back to whichever panel opened it
