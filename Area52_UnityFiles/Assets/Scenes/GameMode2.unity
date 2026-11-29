@@ -225,9 +225,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameMode2Player
   game: {fileID: 1776386131}
   xPosition: 0.3
-  alienHeight: 1.8
+  alienHeight: 1.4
   faceRight: 1
-  edgePadding: -0.4
+  edgePadding: -0.6
   tapUpSpeed: 8
   gravity: 18
   maxFallSpeed: 8
@@ -1627,6 +1627,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 737725681}
   m_CullTransparentMesh: 1
+--- !u!1 &819708503
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 819708504}
+  m_Layer: 0
+  m_Name: Obstacles
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &819708504
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 819708503}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1776386128}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1189968077
 GameObject:
   m_ObjectHideFlags: 0
@@ -2815,6 +2846,7 @@ GameObject:
   - component: {fileID: 1776386130}
   - component: {fileID: 1776386129}
   - component: {fileID: 1776386131}
+  - component: {fileID: 1776386132}
   m_Layer: 0
   m_Name: GameMode2
   m_TagString: Untagged
@@ -2837,6 +2869,7 @@ Transform:
   m_Children:
   - {fileID: 223938571}
   - {fileID: 28019530}
+  - {fileID: 819708504}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1776386129
@@ -2900,6 +2933,45 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   onRunStopped:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1776386132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1776386127}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f3bc11cb71f24b0fbe8b61f2e4172f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameMode2FurnitureSpawner
+  game: {fileID: 1776386131}
+  player: {fileID: 28019532}
+  catalog: {fileID: 11400000, guid: 6faf81b6e9ee24a87bf52d9b2c4c8be6, type: 2}
+  holder: {fileID: 819708504}
+  laneHeight: 2
+  gapLanes: 1
+  lanesBetweenGaps: 1
+  sizeInLane: 1
+  sizeVariation: 0.15
+  staggerX: 0.8
+  rampSeconds: 90
+  startSpeed: 4
+  endSpeed: 8
+  startSpacing: 7
+  endSpacing: 4.5
+  startFill: 0.6
+  endFill: 0.95
+  minSpin: 6
+  maxSpin: 18
+  playerReachSpeed: 4
+  playerHitSize: 0.7
+  obstacleHitShrink: 0.8
+  logHits: 1
+  showHitBoxes: 0
+  onPlayerHit:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1 &1838007604
