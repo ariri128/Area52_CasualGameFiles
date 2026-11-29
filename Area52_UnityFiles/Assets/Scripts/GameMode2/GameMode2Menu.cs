@@ -6,7 +6,6 @@ using UnityEngine.UI;
  * Switches between game mode 2's panels: Start Game, Alien Selection, the game itself, Pause, and Game End
  * Goes on the GameMode2 object in the GameMode2 scene
  * Every time the player comes into the scene (from the UFO button), it opens on the Start Game panel
- * v1 (step 3): the Start Game panel. The other panel slots are filled in by later steps - empty slots are skipped
 */
 
 public class GameMode2Menu : MonoBehaviour
@@ -26,6 +25,10 @@ public class GameMode2Menu : MonoBehaviour
     [SerializeField] private Button startButton;
     [SerializeField] private Button exitButton;
 
+    [Header("Alien Selection panel")]
+    [Tooltip("The GameMode2AlienSelection script on the Selection Panel.")]
+    [SerializeField] private GameMode2AlienSelection alienSelection;
+
     [Header("Text")]
     [Tooltip("The game mode's name, shown at the top of the Start Game panel.")]
     [SerializeField] private string title = "Furniture Dodge";
@@ -33,6 +36,9 @@ public class GameMode2Menu : MonoBehaviour
     [SerializeField] private string highScoreFormat = "High Score: {0} secs";
 
     public Panel Current { get; private set; }
+
+    // The alien the player is playing as (picked on the Alien Selection panel)
+    public OwnedAlien CurrentAlien { get; private set; }
 
     private void Awake()
     {
@@ -73,19 +79,49 @@ public class GameMode2Menu : MonoBehaviour
         if (highScoreText != null) highScoreText.text = string.Format(highScoreFormat, Mathf.FloorToInt(best));
     }
 
-    private void OnStartPressed()
-    {
-        if (selectionPanel == null)
-        {
-            Debug.Log("GameMode2Menu: the Alien Selection panel comes in step 4.", this);
-            return;
-        }
-        Show(Panel.Selection);
-    }
+
+    // START GAME PANEL
+
+    private void OnStartPressed() => OpenSelection(GameMode2AlienSelection.Mode.FromStart);
 
     private void OnExitPressed()
     {
         if (SceneFlow.main != null) SceneFlow.main.ReturnToApartments();
         else Debug.LogWarning("GameMode2Menu: no SceneFlow found. Press Play from the Rooms scene.", this);
+    }
+
+
+    // ALIEN SELECTION PANEL
+
+    public void OpenSelection(GameMode2AlienSelection.Mode mode)
+    {
+        if (alienSelection == null || selectionPanel == null)
+        {
+            Debug.LogWarning("GameMode2Menu: fill in Selection Panel and Alien Selection.", this);
+            return;
+        }
+        alienSelection.Open(mode);
+        Show(Panel.Selection);
+    }
+
+    // The selection panel's Play / Resume / Play Again button
+    public void OnAlienChosen(OwnedAlien alien, GameMode2AlienSelection.Mode mode)
+    {
+        CurrentAlien = alien;
+
+        // Step 5 replaces this with actually starting / resuming the game
+        Debug.Log($"GameMode2Menu: chose {alien.DisplayName} ({mode}). The game itself comes in step 5.", this);
+        Show(Panel.Start);
+    }
+
+    // The selection panel's Return button: back to whichever panel opened it
+    public void OnSelectionReturn(GameMode2AlienSelection.Mode mode)
+    {
+        switch (mode)
+        {
+            case GameMode2AlienSelection.Mode.FromPause: Show(Panel.Pause); break;
+            case GameMode2AlienSelection.Mode.FromEnd: Show(Panel.End); break;
+            default: Show(Panel.Start); break;
+        }
     }
 }
