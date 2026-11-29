@@ -142,7 +142,7 @@ public class ExplorationManager : MonoBehaviour
     private bool IsPlayerLookingAt(int roomIndex)
     {
         if (RoomManager.main == null || RoomManager.main.CurrentRoomIndex != roomIndex) return false;
-        return SceneFlow.main == null || !SceneFlow.main.InBreedingRoom;
+        return SceneFlow.main == null || !SceneFlow.main.IsAway;
     }
 
     // Is any popup, the thought bubble, or anything else in Blocking UI showing?

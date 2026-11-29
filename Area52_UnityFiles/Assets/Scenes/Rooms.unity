@@ -10411,6 +10411,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneFlow
   breedingSceneName: BreedingRoom
+  gameMode2SceneName: GameMode2
   hideWhileAway:
   - {fileID: 330585543}
   - {fileID: 410087039}
@@ -10640,16 +10641,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MusicShop
   tracks:
   - displayName: Main
-    clip: {fileID: 8300000, guid: efbe56e8cb8ff457881628a8e0641c61, type: 3}
+    clip: {fileID: 8300000, guid: 4f32779a1c353462abc816c0f91de781, type: 3}
     cost: 0
     ownedAtStart: 1
-  - displayName: New Home
-    clip: {fileID: 8300000, guid: 51ae2af33b1dc41e58a72331efe0493b, type: 3}
+  - displayName: SpareKey
+    clip: {fileID: 8300000, guid: f08c2c334c3ad43a69f7acf1ba18d57e, type: 3}
     cost: 350
     ownedAtStart: 0
-  - displayName: Furnished
-    clip: {fileID: 8300000, guid: 7d413168608f7426aaac61e8ff10b9da, type: 3}
+  - displayName: 'Beanbag '
+    clip: {fileID: 8300000, guid: a3e14484c97b44cf7b0b82ed200e85b4, type: 3}
     cost: 450
+    ownedAtStart: 0
+  - displayName: AntonioCarlos
+    clip: {fileID: 8300000, guid: 451f4035ad021470882716b14ca1fba8, type: 3}
+    cost: 550
     ownedAtStart: 0
   startingTrack: 0
   onChanged:

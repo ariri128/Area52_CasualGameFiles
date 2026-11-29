@@ -26,6 +26,7 @@ public class SaveData
     public ArtifactsSave artifacts = new ArtifactsSave();
     public ExplorationSave exploration = new ExplorationSave();
     public MusicSave music = new MusicSave();
+    public GameMode2Save gameMode2 = new GameMode2Save();
 }
 
 [System.Serializable]
@@ -213,4 +214,13 @@ public class MusicSave
     public bool saved;
     public List<string> owned = new List<string>(); // Track names (as shown on the radio)
     public string current;                          // The track playing as background music
+}
+
+
+// GAME MODE 2
+
+[System.Serializable]
+public class GameMode2Save
+{
+    public float highScore; // Most seconds lasted
 }

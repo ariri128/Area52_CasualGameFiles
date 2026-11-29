@@ -147,6 +147,7 @@ public class SaveSystem : MonoBehaviour
         if (PelletBank.main != null) PelletBank.main.WriteTo(data);
         if (DailyCoins.main != null) DailyCoins.main.WriteTo(data);
         if (MusicShop.main != null) MusicShop.main.WriteTo(data);
+        if (GameMode2Stats.main != null) GameMode2Stats.main.WriteTo(data);
 
         try
         {
