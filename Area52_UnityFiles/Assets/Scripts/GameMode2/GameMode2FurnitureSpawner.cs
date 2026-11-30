@@ -12,7 +12,7 @@ using UnityEngine.Events;
  *   Lanes outside the gaps get a piece or stay empty at random, so no two runs are the same
  *   Over Ramp Seconds the furniture gets faster, the waves get closer, and fewer lanes are left empty
  *
- * Also checks whether the alien touches a piece - each piece can only hit once (onPlayerHit, used by the hearts in step 8)
+ * Also checks whether the alien touches a piece - each piece can only hit once (onPlayerHit)
  * Goes on the GameMode2 object. Everything moves with the game's DeltaTime, so it all freezes while paused
 */
 
@@ -62,7 +62,7 @@ public class GameMode2FurnitureSpawner : MonoBehaviour
     [Tooltip("How fast we assume the player can move up or down between waves (units per second). " +
              "Lower = the gaps move less from wave to wave.")]
     [SerializeField] private float playerReachSpeed = 4f;
-    [Tooltip("The alien's hit circle, compared with half its height. 0.7 = a bit inside its picture.")]
+    [Tooltip("The ship's hit shape, compared with its picture. 0.7 = a bit inside its picture.")]
     [SerializeField] private float playerHitSize = 0.7f;
     [Tooltip("Shrinks each piece's hit box a little, so near misses count as misses.")]
     [Range(0.5f, 1f)] [SerializeField] private float obstacleHitShrink = 0.85f;
@@ -261,22 +261,27 @@ public class GameMode2FurnitureSpawner : MonoBehaviour
 
     // HITS
 
-    private float PlayerRadius()
+    // The ship's hit shape is a line with a radius - checked as a row of overlapping balls along that line
+    private bool ShipTouches(GameMode2Obstacle piece)
     {
-        SpriteRenderer sprite = player.SpriteRenderer;
-        if (sprite == null || sprite.sprite == null) return 0.5f;
-        return sprite.bounds.extents.y * playerHitSize;
+        player.GetHitLine(playerHitSize, out Vector3 start, out Vector3 end, out float radius);
+        float length = Vector3.Distance(start, end);
+        int steps = Mathf.Max(1, Mathf.CeilToInt(length / Mathf.Max(0.05f, radius)));
+
+        for (int i = 0; i <= steps; i++)
+        {
+            Vector3 point = Vector3.Lerp(start, end, i / (float)steps);
+            if (piece.Touches(point, radius, obstacleHitShrink)) return true;
+        }
+        return false;
     }
 
     private void CheckHits()
     {
-        Vector3 center = player.SpriteRenderer.bounds.center;
-        float radius = PlayerRadius();
-
         foreach (GameMode2Obstacle piece in live)
         {
             if (piece == null || piece.HasHit) continue;
-            if (!piece.Touches(center, radius, obstacleHitShrink)) continue;
+            if (!ShipTouches(piece)) continue;
 
             piece.HasHit = true;
             if (logHits) Debug.Log($"GM2: hit {piece.transform.GetChild(0).name}", piece);
@@ -300,7 +305,11 @@ public class GameMode2FurnitureSpawner : MonoBehaviour
         {
             Gizmos.matrix = Matrix4x4.identity;
             Gizmos.color = Color.green;
-            Gizmos.DrawWireSphere(player.SpriteRenderer.bounds.center, PlayerRadius());
+            player.GetHitLine(playerHitSize, out Vector3 start, out Vector3 end, out float radius);
+            Gizmos.DrawWireSphere(start, radius);
+            Gizmos.DrawWireSphere(end, radius);
+            Gizmos.DrawLine(start + Vector3.up * radius, end + Vector3.up * radius);
+            Gizmos.DrawLine(start - Vector3.up * radius, end - Vector3.up * radius);
         }
     }
 }

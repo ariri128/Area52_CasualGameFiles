@@ -9,8 +9,7 @@ using UnityEngine.UI;
  *   - the red glow the aliens use for hunger flashes behind the alien, and the camera gives a small shake
  *   - the alien blinks for a moment and can't be hit again until it stops (so one piece can't take every heart)
  *   - the hit sound plays
- * The third hit ends the run; after a short pause the Game End panel opens (built in step 9)
- * Goes on the GameMode2 object
+ * The third hit ends the run; after a short pause the Game End panel opens
 */
 
 public class GameMode2Lives : MonoBehaviour
@@ -40,7 +39,7 @@ public class GameMode2Lives : MonoBehaviour
     [SerializeField] private Sprite glowSprite;
     [Tooltip("Same red as the hunger glow.")]
     [SerializeField] private Color glowColor = new Color(1f, 0.15f, 0.15f, 1f);
-    [Tooltip("How big the glow is compared to the alien.")]
+    [Tooltip("How big the glow is compared to the ship (it's an oval the ship's shape).")]
     [SerializeField] private float glowSize = 1.6f;
     [Range(0f, 1f)] [SerializeField] private float glowStrength = 0.85f;
     [Tooltip("Seconds the flash takes to fade out.")]
@@ -113,7 +112,7 @@ public class GameMode2Lives : MonoBehaviour
         shakeTimer = 0f;
         deathTimer = -1f;
         poppingHeart = -1;
-        if (player != null && player.SpriteRenderer != null) player.SpriteRenderer.enabled = true;
+        if (player != null && player.SpriteRenderer != null) player.SetVisible(true);
         if (glow != null) glow.enabled = false;
         if (cameraToShake != null) cameraToShake.localPosition = cameraRestPosition;
     }
@@ -161,7 +160,7 @@ public class GameMode2Lives : MonoBehaviour
         heartPopTimer = 0f;
 
         safeTimer = 0f;
-        player.SpriteRenderer.enabled = true;
+        player.SetVisible(true);
         glowTimer = glowSeconds;
         shakeTimer = shakeSeconds;
         onHit.Invoke(Lives);
@@ -189,7 +188,7 @@ public class GameMode2Lives : MonoBehaviour
         {
             safeTimer -= dt;
             bool show = safeTimer <= 0f || Mathf.FloorToInt(safeTimer * blinksPerSecond * 2f) % 2 == 0;
-            player.SpriteRenderer.enabled = show;
+            player.SetVisible(show); // Ship and alien flicker together
         }
 
         UpdateGlow(dt);
@@ -202,7 +201,7 @@ public class GameMode2Lives : MonoBehaviour
             if (deathTimer >= deathDelay)
             {
                 deathTimer = -1f;
-                player.SpriteRenderer.enabled = true;
+                player.SetVisible(true);
                 menu.Show(GameMode2Menu.Panel.End);
             }
         }
@@ -254,7 +253,7 @@ public class GameMode2Lives : MonoBehaviour
         if (p >= 1f) poppingHeart = -1;
     }
 
-    // The glow is a child sprite of the alien, drawn just behind it
+    // The glow is a child sprite of the ship, drawn just behind it
     private void MakeGlow()
     {
         if (player == null) return;
@@ -270,17 +269,19 @@ public class GameMode2Lives : MonoBehaviour
         glow.enabled = false;
     }
 
-    // Centers and sizes the glow on whichever alien is being played
+    // Centers and sizes the glow on the ship
     private void FitGlow()
     {
         Sprite alienSprite = player.SpriteRenderer.sprite;
         if (alienSprite == null || glow.sprite == null) return;
 
-        Bounds bounds = alienSprite.bounds; // In the alien's own space
+        Bounds bounds = alienSprite.bounds; // In the ship's own space
         Vector2 glowUnits = glow.sprite.bounds.size;
-        float size = Mathf.Max(bounds.size.x, bounds.size.y) * glowSize;
+        // An oval the ship's shape, Glow Size times bigger, so it hugs the wide ship instead of a big circle
+        float width = bounds.size.x * glowSize;
+        float height = bounds.size.y * glowSize;
         glow.transform.localPosition = new Vector3(bounds.center.x, bounds.center.y, 0.01f);
-        glow.transform.localScale = new Vector3(size / glowUnits.x, size / glowUnits.y, 1f);
+        glow.transform.localScale = new Vector3(width / glowUnits.x, height / glowUnits.y, 1f);
     }
 
     // A white circle, solid in the middle and fading to nothing at the edge (same as HungerGlow's)
