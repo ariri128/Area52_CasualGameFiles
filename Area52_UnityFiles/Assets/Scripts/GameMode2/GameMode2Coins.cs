@@ -9,7 +9,7 @@ using UnityEngine.Events;
  * Each coin spins in place while it moves left at the same speed as the furniture
  * Early on only a few gaps get a coin; over Ramp Seconds more of them do - but never more than Max Coins On Screen at once
  * Touching a coin collects it: it pops, plays a sound, and adds to this run's coins (Coin Value each)
- * This run's coins are kept here - the Pause / Game End panels show them and put them in the wallet (step 9)
+ * This run's coins are kept here - the Pause / Game End panels show them and put them in the wallet
  * Goes on the GameMode2 object. Makes the coins itself, no prefab needed
 */
 
@@ -46,8 +46,10 @@ public class GameMode2Coins : MonoBehaviour
     [Header("Value")]
     [Tooltip("Wallet coins each collected coin is worth.")]
     [SerializeField] private int coinValue = 5;
-    [Tooltip("How close the alien has to get, compared with the coin's size. 1 = touching.")]
+    [Tooltip("How close the ship has to get, compared with the coin's size. 1 = touching.")]
     [SerializeField] private float pickupReach = 1f;
+    [Tooltip("The ship's pickup shape, compared with its picture. 0.85 = nearly the whole ship.")]
+    [SerializeField] private float shipPickupSize = 0.85f;
 
     [Header("In-game counter (optional)")]
     [Tooltip("Shows this run's coins while playing.")]
@@ -161,8 +163,7 @@ public class GameMode2Coins : MonoBehaviour
 
         float dt = game.DeltaTime;
         float leftEdge = game.Area.xMin - coinSize * 2f;
-        Vector3 alien = player.SpriteRenderer.bounds.center;
-        float alienRadius = player.SpriteRenderer.bounds.extents.y * 0.7f;
+        player.GetHitLine(shipPickupSize, out Vector3 lineStart, out Vector3 lineEnd, out float shipRadius);
 
         for (int i = live.Count - 1; i >= 0; i--)
         {
@@ -200,11 +201,11 @@ public class GameMode2Coins : MonoBehaviour
                 continue;
             }
 
-            // Touching the alien?
-            float reach = alienRadius + coinSize * 0.5f * pickupReach;
-            Vector3 offset = coin.transform.position - alien;
-            offset.z = 0f;
-            if (offset.sqrMagnitude <= reach * reach) Collect(coin);
+            // Touching the ship?
+            float reach = shipRadius + coinSize * 0.5f * pickupReach;
+            Vector3 coinPoint = coin.transform.position;
+            coinPoint.z = lineStart.z;
+            if (GameMode2Player.DistanceToLine(coinPoint, lineStart, lineEnd) <= reach) Collect(coin);
         }
     }
 
@@ -235,7 +236,7 @@ public class GameMode2Coins : MonoBehaviour
         if (counterBump == null) return;
 
         float p = 1f - Mathf.Clamp01(bumpTimer / BumpSeconds); // 0 -> 1
-        float s = 1f + 0.25f * Mathf.Sin(p * Mathf.PI); // 1 -> 1.25 -> 1
+        float s = 1f + 0.25f * Mathf.Sin(p * Mathf.PI);          // 1 -> 1.25 -> 1
         counterBump.localScale = new Vector3(s, s, 1f);
     }
 }
