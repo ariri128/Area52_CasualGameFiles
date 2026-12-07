@@ -2,6 +2,7 @@ using UnityEngine;
 
 /*
  * Plays the background music on a loop and the click sound for buttons
+ * Every volume is multiplied by the player's Settings (GameSettings.MusicVolume / SoundVolume), and buying something buzzes the phone if vibration is on
 */
 
 public class AudioManager : MonoBehaviour
@@ -66,20 +67,32 @@ public class AudioManager : MonoBehaviour
         if (main == this) main = null;
     }
 
+    // Music volume after the player's setting (the Inspector value is the loudest it can go)
+    private float MusicVol => musicVolume * GameSettings.MusicVolume;
+
+    private void OnEnable() => GameSettings.Changed += ApplyMusicVolume;
+    private void OnDisable() => GameSettings.Changed -= ApplyMusicVolume;
+
+    // Moving the music slider changes the music straight away
+    private void ApplyMusicVolume()
+    {
+        if (musicSource != null) musicSource.volume = MusicVol;
+        if (previewSource != null) previewSource.volume = MusicVol;
+    }
+
     private void Start()
     {
         if (music == null) return;
 
         musicSource.clip = music;
-        musicSource.volume = musicVolume;
+        musicSource.volume = MusicVol;
         musicSource.Play();
     }
 
     // Keeps the music volume in sync if you drag the slider while playing
     private void OnValidate()
     {
-        if (musicSource != null) musicSource.volume = musicVolume;
-        if (previewSource != null) previewSource.volume = musicVolume;
+        ApplyMusicVolume();
     }
 
     private AudioSource CreateSource()
@@ -93,19 +106,20 @@ public class AudioManager : MonoBehaviour
     public static void PlayClick()
     {
         if (main == null || main.click == null) return;
-        main.clickSource.PlayOneShot(main.click, main.clickVolume);
+        main.clickSource.PlayOneShot(main.click, main.clickVolume * GameSettings.SoundVolume);
     }
 
     // One-off sound effects (exploring, etc.)
     public static void PlaySound(AudioClip clip, float volume = 1f)
     {
         if (main == null || clip == null) return;
-        main.clickSource.PlayOneShot(clip, volume);
+        main.clickSource.PlayOneShot(clip, volume * GameSettings.SoundVolume);
     }
 
     public static void PlayPurchase()
     {
         if (main != null) PlaySound(main.purchaseSound, main.purchaseVolume);
+        GameSettings.Vibrate();
     }
 
     public static void PlayChestOpen()
@@ -118,14 +132,14 @@ public class AudioManager : MonoBehaviour
         if (main != null) PlaySound(main.chestCloseSound, main.chestVolume);
     }
 
-    // Changes the background track. Starts it from the beginning, unless a preview is playing, in which case it starts when the preview stops.
+    // Changes the background track. Starts it from the beginning, unless a preview is playing, in which case it starts when the preview stops
     public void SetMusic(AudioClip clip)
     {
         if (clip == null || musicSource.clip == clip) return;
 
         musicSource.Stop();
         musicSource.clip = clip;
-        musicSource.volume = musicVolume;
+        musicSource.volume = MusicVol;
         if (!IsPreviewing) musicSource.Play();
     }
 
@@ -135,7 +149,7 @@ public class AudioManager : MonoBehaviour
 
         musicSource.Pause();
         previewSource.clip = clip;
-        previewSource.volume = musicVolume;
+        previewSource.volume = MusicVol;
         previewSource.Play();
     }
 

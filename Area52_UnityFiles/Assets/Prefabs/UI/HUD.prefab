@@ -293,6 +293,7 @@ GameObject:
   - component: {fileID: 6594035933894303440}
   - component: {fileID: 5877481498995677606}
   - component: {fileID: 3970021349081057679}
+  - component: {fileID: 2839319522272706936}
   m_Layer: 5
   m_Name: SettingsButton
   m_TagString: Untagged
@@ -433,6 +434,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c5a9e55bc0084377b32ab760a1132d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonClickSound
+--- !u!114 &2839319522272706936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 895310571115943517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bc9a19fc2b00469bba8144ab30613e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenSettingsButton
 --- !u!1 &932243725438435400
 GameObject:
   m_ObjectHideFlags: 0

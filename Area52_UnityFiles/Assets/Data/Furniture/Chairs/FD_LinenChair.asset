@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6739264b3d994690bef5ba03276194d, type: 3}
+  m_Name: FD_LinenChair
+  m_EditorClassIdentifier: Assembly-CSharp::FurnitureDefinition
+  displayName: Linen Chair
+  icon: {fileID: 0}
+  photo: {fileID: 21300000, guid: 1b358fa60081840ed9036e7b7afcab35, type: 3}
+  category: 1
+  placement: 0
+  prefab: {fileID: 567563613516280641, guid: 09ff2fc9ecebc419c9660a096c5ebfe4, type: 3}
+  price: 100
+  facingOffset: 0
